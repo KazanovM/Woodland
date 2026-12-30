@@ -64,12 +64,11 @@ Thumbs.db
 desktop.ini
 
 # The ready-to-play Windows build is part of the repository so it can be
-# downloaded and launched without a Unity install. Never commit user music.
+# downloaded and launched without a Unity install. The Music folder is included
+# at the repository owner's request.
 /Build/*
 !/Build/Windows/
 !/Build/Woodland_Prototype_0.1_win64.zip
-/Build/Windows/Music/*
-!/Build/Windows/Music/README_MUSIC.txt
 
 # Build log linked from README
 !/build33.log
