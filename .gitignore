@@ -1,0 +1,65 @@
+# Unity-generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Generated IDE files
+.vs/
+.idea/
+.vscode/
+ExportedObj/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+.vsconfig
+sysinfo.txt
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Build artifacts
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Local scratch, intermediate art and reference material
+/_work/
+/art_direction/
+/art_v2/
+/previews/
+/refstudy/
+
+# Python caches inside tools
+__pycache__/
+*.pyc
+/tools/_pydeps/
+/tools/_pip_tmp/
+/tools/reference.jpg
+/tools/reference_16x9.png
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

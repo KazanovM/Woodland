@@ -1,0 +1,24 @@
+﻿[Woodland] ambient video path=C:/Users/MAKCOC/Documents/deepseek-harness/default-workspace/WOODLAND/Build/Windows/Woodland_Data/StreamingAssets\woodland_ambience_loop.mp4 exists=True
+[Woodland] ambient video layout 2560x1080 aspect=2,37 quad=23,7x10
+[Woodland] ambient video preparing
+[Woodland] daynight sunset disabled (build25)
+[Woodland] background=True
+[Woodland] stump=True
+[Woodland] axe=True
+[Woodland] firewood_pile=True
+[Woodland] log_whole=True log_stand=True
+[Woodland] log_crack1=True halfL=True chip=True
+[Woodland] audio hit1=True ambient=True
+[Woodland] cam orthoSize=5
+[Woodland] log pos=(-4.96, -0.48, 0.00) state=Hidden
+[Woodland] art hand=removed ui_panel=True ui_button=True
+[Woodland] build28 stumpScale=0,6 stumpY=-2,971875 pileScale=1,5 pileX=-5,42 logLyingScale=0,575 logStandScale=0,675 groundY=-3,9 logGroundY=-3,17 dropRadius=0,7 axeScale=0,85
+[Woodland] MENU hasSave=True borderless=True screen=2560x1080
+[Woodland] music scan folder=C:\Users\MAKCOC\Documents\deepseek-harness\default-workspace\WOODLAND\Build\Windows\Music files=0 extensions=mp3,ogg,wav volume=0,2
+[Woodland] ambient video layout 2560x1080 aspect=2,37 quad=20x8,44
+[Woodland] VIEW camHalf=4,219 viewH=8,438 bgH=8,438
+[Woodland] ambient video prepared 1280x540 frames=360 fps=12
+[Woodland] ambient video playing frame=-1 time=0,0
+[Woodland] ambient video visible; poster off
+[Woodland] ambient video playing frame=60 time=5,0
+[Woodland] exit requested

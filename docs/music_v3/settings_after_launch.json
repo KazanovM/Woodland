@@ -1,0 +1,11 @@
+{
+    "masterVolume": 0.9743150472640991,
+    "musicVolume": 0.6609588861465454,
+    "effectsVolume": 0.8999999761581421,
+    "playerMusicVolume": 0.15000000596046448,
+    "width": 1440,
+    "height": 810,
+    "borderless": false,
+    "vsync": true,
+    "version": 5
+}
