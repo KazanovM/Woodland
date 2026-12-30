@@ -20,6 +20,10 @@
 `Build/Windows/Woodland.exe` (Windows x64, Unity 6000.6.8f1).
 Дистрибутив: `Build/Woodland_Prototype_0.1_win64.zip` — без пользовательских
 аудиотреков; папка `Music` в архиве содержит только `README_MUSIC.txt`.
+Готовый билд лежит в репозитории: скачай его целиком (`Code → Download ZIP`
+или `git clone`) и запусти `Build/Windows/Woodland.exe` — Unity и исходники
+для запуска не нужны. Папку `Build/Windows` нельзя разрывать: `.exe` работает
+только вместе с `Woodland_Data`, `UnityPlayer.dll` и остальными файлами рядом.
 
 Прогресс: `%USERPROFILE%\AppData\LocalLow\Woodland\Woodland\woodland_save.json`.
 Настройки: `...\woodland_settings.json` там же.

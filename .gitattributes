@@ -21,3 +21,6 @@
 *.otf binary
 *.woff binary
 *.woff2 binary
+
+# Shipped Windows runtime: keep every file byte-for-byte, including text data.
+/Build/Windows/** -text
