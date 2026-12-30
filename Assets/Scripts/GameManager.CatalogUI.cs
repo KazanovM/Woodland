@@ -197,10 +197,10 @@ public partial class GameManager
             {
                 var def = GameContent.Upgrades[active][idx];
                 name = def.Name; icon = def.Icon; cost = def.Cost;
-                int ownedRank = State.upgradeRanks[active];
-                owned = idx < ownedRank;
-                // v2.1: every shop upgrade is unlocked from the start. Buying
-                // any rank sets that tier and includes all lower ranks.
+                int flat = active * GameContent.RanksPerChain + idx;
+                owned = State.upgrades != null && flat < State.upgrades.Length && State.upgrades[flat];
+                // v2.2: every shop upgrade is unlocked and bought separately.
+                // A more expensive rank does NOT buy or include cheaper ranks.
                 available = !owned;
                 locked = false;
                 canBuy = available && State.coins >= cost;
@@ -242,7 +242,7 @@ public partial class GameManager
             GUILayout.Space(4);
             GUILayout.Label(skills
                 ? "Все " + GameContent.SkillCount + " навыков доступны с первой смены — без сменных и обязательных блокировок. Наведи курсор на иконку, чтобы прочитать полное описание и цену в SP. Нажми, чтобы изучить."
-                : "Все 52 улучшения открыты с самого начала — без ожидания смен и без обязательных предыдущих рангов. Покупка более высокого ранга сразу включает все предыдущие. Наведи курсор на иконку, чтобы увидеть описание и цену.", stDetailText);
+                : "Все 52 улучшения открыты с самого начала. Каждый ранг покупается отдельно и даёт только свой эффект: дорогой ранг не покупает и не включает дешёвые. Наведи курсор на иконку, чтобы увидеть описание и цену.", stDetailText);
             GUILayout.Space(8);
             GUILayout.Label(skills
                 ? "Изучено: " + CountOwnedSkills() + " из " + GameContent.SkillCount + ". Цены разные — от 1 до 220 SP."
@@ -265,7 +265,8 @@ public partial class GameManager
     int TotalOwnedUpgrades()
     {
         int n = 0;
-        for (int i = 0; i < State.upgradeRanks.Length; i++) n += State.upgradeRanks[i];
+        if (State.upgrades != null)
+            for (int i = 0; i < State.upgrades.Length; i++) if (State.upgrades[i]) n++;
         return n;
     }
 
@@ -289,8 +290,8 @@ public partial class GameManager
     void DrawUpgradeDetail(Rect area, int chain, int rank)
     {
         var d = GameContent.Upgrades[chain][rank];
-        int ownedRank = State.upgradeRanks[chain];
-        bool owned = rank < ownedRank;
+        int flat = chain * GameContent.RanksPerChain + rank;
+        bool owned = State.upgrades != null && flat < State.upgrades.Length && State.upgrades[flat];
         GUILayout.BeginArea(new Rect(area.x + 14f, area.y + 12f, area.width - 28f, area.height - 24f));
         GUILayout.Label(d.Name, stDetailTitle);
         GUILayout.Label("УЛУЧШЕНИЕ • " + GameContent.UpgradeChainNames[chain] + " • ранг " + (rank + 1) + "/13", stDetailSmall);
@@ -300,7 +301,7 @@ public partial class GameManager
         GUILayout.Label("Цена: " + d.Cost.ToString("N0") + " монет", stDetailText);
         if (owned) GUILayout.Label("Куплено", stTileCostOwned);
         else if (State.coins < d.Cost) GUILayout.Label("Не хватает " + (d.Cost - State.coins).ToString("N0") + " монет", stDetailSmall);
-        else GUILayout.Label("Доступно — нажми на иконку (включает все предыдущие ранги)", stDetailSmall);
+        else GUILayout.Label("Доступно — нажми на иконку", stDetailSmall);
         GUILayout.EndArea();
     }
 
@@ -332,8 +333,8 @@ public partial class GameManager
         if (chain < 0 || chain >= GameContent.Upgrades.Length) return;
         var list = GameContent.Upgrades[chain];
         if (rank < 0 || rank >= list.Length) return;
-        int ownedRank = State.upgradeRanks[chain];
-        if (rank < ownedRank) return;
+        int flat = chain * GameContent.RanksPerChain + rank;
+        if (State.upgrades == null || flat >= State.upgrades.Length || State.upgrades[flat]) return;
         var d = list[rank];
         if (State.coins < d.Cost)
         {
@@ -341,12 +342,12 @@ public partial class GameManager
             return;
         }
         State.coins -= d.Cost;
-        State.upgradeRanks[chain] = rank + 1; // this tier includes every lower rank
+        State.upgrades[flat] = true; // only this exact rank is bought
         AudioManager.I.Coin();
         SetToast("Куплено: " + d.Name);
         SaveProgress();
         Debug.Log("[Woodland] UPGRADE BUY chain=" + chain + " rank=" + (rank + 1) + " " + d.Name
-            + " cost=" + d.Cost + " coinsLeft=" + State.coins);
+            + " cost=" + d.Cost + " coinsLeft=" + State.coins + " owned=" + TotalOwnedUpgrades());
     }
 
     void DrawGoldenCard()

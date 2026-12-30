@@ -3,8 +3,9 @@ using System;
 [Serializable]
 public class PlayerState
 {
-    // v2 schema. Older saves are migrated in EnsureValidAndMigrate().
-    public int version = 2;
+    // v3 schema: upgrades are owned independently (bool per shop tile).
+    // upgradeRanks is kept only for migrating v2 saves.
+    public int version = 3;
     public int coins;
     public int xp;
     public int level = 1;
@@ -12,6 +13,8 @@ public class PlayerState
     public int logsSplit;
     public int skillPoints;
     public bool[] skills = new bool[GameContent.SkillCount];
+    public bool[] upgrades = new bool[GameContent.UpgradeCount];
+    // Legacy v2 field: number of prefix ranks owned. Not used after migration.
     public int[] upgradeRanks = new int[GameContent.ChainCount];
     public bool goldenCardShown;
     public bool shift30Attempted;
@@ -20,7 +23,7 @@ public class PlayerState
     public static PlayerState Default()
     {
         var s = new PlayerState();
-        s.version = 2;
+        s.version = 3;
         s.coins = 0;
         s.xp = 0;
         s.level = 1;
@@ -28,6 +31,7 @@ public class PlayerState
         s.logsSplit = 0;
         s.skillPoints = 0;
         s.skills = new bool[GameContent.SkillCount];
+        s.upgrades = new bool[GameContent.UpgradeCount];
         s.upgradeRanks = new int[GameContent.ChainCount];
         s.goldenCardShown = false;
         s.shift30Attempted = false;
@@ -64,12 +68,33 @@ public class PlayerState
             logsSplit = fresh.logsSplit;
             skillPoints = fresh.skillPoints;
             skills = fresh.skills;
+            upgrades = fresh.upgrades;
             upgradeRanks = fresh.upgradeRanks;
             goldenCardShown = false;
             shift30Attempted = false;
             shift30XpAwarded = 0;
-            version = 2;
+            version = 3;
             return;
+        }
+
+        if (version < 3)
+        {
+            // build31/build32 stored a prefix length: upgradeRanks[c]=N meant
+            // ranks 1..N were bought (and marked as owned). Convert exactly
+            // those ranks into independent flags once. New purchases no longer
+            // cascade to cheaper ranks.
+            var owned = new bool[GameContent.UpgradeCount];
+            if (upgradeRanks != null)
+            {
+                for (int c = 0; c < GameContent.ChainCount; c++)
+                {
+                    int n = c < upgradeRanks.Length ? Math.Max(0, Math.Min(GameContent.RanksPerChain, upgradeRanks[c])) : 0;
+                    for (int r = 0; r < n; r++) owned[c * GameContent.RanksPerChain + r] = true;
+                }
+            }
+            upgrades = owned;
+            upgradeRanks = new int[GameContent.ChainCount];
+            version = 3;
         }
 
         if (skills.Length != GameContent.SkillCount)
@@ -78,11 +103,12 @@ public class PlayerState
             Array.Copy(skills, fixedSkills, Math.Min(skills.Length, fixedSkills.Length));
             skills = fixedSkills;
         }
-        if (upgradeRanks.Length != GameContent.ChainCount)
+        if (upgrades == null || upgrades.Length != GameContent.UpgradeCount)
         {
-            var fixedRanks = new int[GameContent.ChainCount];
-            Array.Copy(upgradeRanks, fixedRanks, Math.Min(upgradeRanks.Length, fixedRanks.Length));
-            upgradeRanks = fixedRanks;
+            var fixedUpgrades = new bool[GameContent.UpgradeCount];
+            if (upgrades != null)
+                Array.Copy(upgrades, fixedUpgrades, Math.Min(upgrades.Length, fixedUpgrades.Length));
+            upgrades = fixedUpgrades;
         }
         coins = Math.Max(0, coins);
         xp = Math.Max(0, xp);
@@ -90,9 +116,8 @@ public class PlayerState
         day = Math.Max(1, day);
         logsSplit = Math.Max(0, logsSplit);
         skillPoints = Math.Max(0, skillPoints);
-        for (int c = 0; c < upgradeRanks.Length; c++)
-            upgradeRanks[c] = Math.Max(0, Math.Min(GameContent.RanksPerChain, upgradeRanks[c]));
+        upgradeRanks = new int[GameContent.ChainCount];
         shift30XpAwarded = Math.Max(0, Math.Min(100, shift30XpAwarded));
-        version = 2;
+        version = 3;
     }
 }

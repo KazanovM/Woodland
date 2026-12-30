@@ -61,7 +61,25 @@ public partial class GameManager : MonoBehaviour
     public bool IsModalOpen => !string.IsNullOrEmpty(screen) || goldenCardVisible;
     public bool CanPlay => phase == Phase.Playing && shiftActive && !IsModalOpen;
 
-    public int SkillRank(UpgradeChain chain) => State == null || State.upgradeRanks == null ? 0 : State.upgradeRanks[(int)chain];
+    public bool HasUpgrade(UpgradeChain chain, int rank)
+    {
+        if (State == null || State.upgrades == null || rank < 0 || rank >= GameContent.RanksPerChain) return false;
+        int i = (int)chain * GameContent.RanksPerChain + rank;
+        return i >= 0 && i < State.upgrades.Length && State.upgrades[i];
+    }
+
+    // For the multiplicative chains (Axe / Handle / Office) every separately
+    // bought rank contributes the same multiplier, so the count of owned ranks
+    // is the effective number of steps.
+    public int SkillRank(UpgradeChain chain)
+    {
+        if (State == null || State.upgrades == null) return 0;
+        int b = (int)chain * GameContent.RanksPerChain;
+        int n = 0;
+        for (int r = 0; r < GameContent.RanksPerChain; r++)
+            if (b + r < State.upgrades.Length && State.upgrades[b + r]) n++;
+        return n;
+    }
     public float PlayerSwingSpeed
     {
         get
@@ -89,9 +107,9 @@ public partial class GameManager : MonoBehaviour
         camBase = Camera.main != null ? Camera.main.transform.position : new Vector3(0, 0, -10);
         InitDayNight();
         LogWorldState();
-        Debug.Log("[Woodland] v2.1 MENU hasSave=" + hasSave + " borderless=" + Settings.borderless
+        Debug.Log("[Woodland] v2.2 MENU hasSave=" + hasSave + " borderless=" + Settings.borderless
             + " screen=" + Screen.width + "x" + Screen.height + " shift=" + State.day
-            + " skills=" + State.skills.Length + " ranks=" + State.upgradeRanks.Length);
+            + " skills=" + State.skills.Length + " upgrades=" + State.upgrades.Length);
     }
 
     void Start()
@@ -724,46 +742,56 @@ public partial class GameManager : MonoBehaviour
 
     int ApprenticeCount()
     {
-        int r = SkillRank(UpgradeChain.Crew);
-        if (r < 3) return 0;
-        return r >= 5 ? 2 : 1;
+        // Apprentice-related ranks hire what they describe without requiring
+        // cheaper ranks first. Rank 4 (the second apprentice) makes the crew 2.
+        bool any = false;
+        for (int i = 2; i <= 12; i++)
+        {
+            if (i == 10) continue; // loader-only upgrade
+            if (HasUpgrade(UpgradeChain.Crew, i)) { any = true; break; }
+        }
+        if (!any) return 0;
+        return HasUpgrade(UpgradeChain.Crew, 4) ? 2 : 1;
     }
 
     float ApprenticeShare()
     {
-        int r = SkillRank(UpgradeChain.Crew);
-        if (r < 3) return 0f;
-        if (r <= 3) return 0.30f;
-        if (r <= 6) return 0.40f;
-        if (r <= 8) return 0.55f;
-        if (r <= 11) return 0.70f;
-        if (r == 12) return 0.90f;
-        return 1.0f;
+        if (ApprenticeCount() <= 0) return 0f;
+        float share = 0.30f;
+        if (HasUpgrade(UpgradeChain.Crew, 3)) share += 0.10f; // Умелый подмастерье
+        if (HasUpgrade(UpgradeChain.Crew, 6)) share += 0.15f; // Закалённый подмастерье
+        if (HasUpgrade(UpgradeChain.Crew, 8)) share += 0.15f; // Старший подмастерье
+        if (HasUpgrade(UpgradeChain.Crew, 11)) share += 0.20f; // Поточная линия
+        if (HasUpgrade(UpgradeChain.Crew, 12)) share += 0.10f; // Лесоповальная артель
+        return Mathf.Min(1.0f, share);
+    }
+
+    static float BestLoaderDelay(float current, float candidate)
+    {
+        return current < 0f ? candidate : Mathf.Min(current, candidate);
     }
 
     float LoaderDelay()
     {
-        int r = SkillRank(UpgradeChain.Crew);
-        if (r == 0) return -1f;
-        float d;
-        if (r == 1) d = 0.70f;
-        else if (r <= 10) d = 0.45f;
-        else if (r == 11) d = 0.20f;
-        else if (r == 12) d = 0.10f;
-        else d = 0.05f;
+        float d = -1f;
+        if (HasUpgrade(UpgradeChain.Crew, 0)) d = BestLoaderDelay(d, 0.70f);
+        if (HasUpgrade(UpgradeChain.Crew, 1)) d = BestLoaderDelay(d, 0.45f);
+        if (HasUpgrade(UpgradeChain.Crew, 10)) d = BestLoaderDelay(d, 0.20f);
+        if (HasUpgrade(UpgradeChain.Crew, 11)) d = BestLoaderDelay(d, 0.10f);
+        if (HasUpgrade(UpgradeChain.Crew, 12)) d = BestLoaderDelay(d, 0.05f);
+        if (d < 0f) return -1f;
         if (HasSkill(SkillId.Fitting)) d -= 0.05f;
         return Mathf.Max(0f, d);
     }
 
     float HelperInterval()
     {
-        int r = SkillRank(UpgradeChain.Crew);
-        if (r < 3) return 0f;
+        if (ApprenticeCount() <= 0) return 0f;
         float interval = 1.0f;
-        if (r >= 6) interval *= 0.90f;
-        if (r >= 8) interval *= 0.90f;
-        if (r >= 10) interval *= 0.90f;
-        if (r >= 13) interval *= 0.80f;
+        if (HasUpgrade(UpgradeChain.Crew, 5)) interval *= 0.90f; // Торопливый подмастерье
+        if (HasUpgrade(UpgradeChain.Crew, 7)) interval *= 0.90f; // Бригадир
+        if (HasUpgrade(UpgradeChain.Crew, 9)) interval *= 0.90f; // Спаянная бригада
+        if (HasUpgrade(UpgradeChain.Crew, 12)) interval *= 0.80f; // Лесоповальная артель
         if (HasSkill(SkillId.SkilledHands)) interval *= 0.95f;
         if (HasSkill(SkillId.QuickBeat)) interval *= 0.96f;
         if (HasSkill(SkillId.CrewContract)) interval *= 0.92f;

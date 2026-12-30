@@ -48,7 +48,7 @@ public static class SaveSystem
                     }
                     int before = s.version;
                     s.EnsureValidAndMigrate();
-                    if (legacy || before < 2)
+                    if (legacy || before < 3)
                     {
                         Debug.Log("[Woodland] legacy save migrated: coins=" + s.coins
                             + " logsSplit=" + s.logsSplit + " compensationSP=" + s.skillPoints

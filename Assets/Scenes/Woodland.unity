@@ -385,7 +385,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1434316158
+--- !u!1 &722663731
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -393,9 +393,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1434316161}
-  - component: {fileID: 1434316160}
-  - component: {fileID: 1434316159}
+  - component: {fileID: 722663734}
+  - component: {fileID: 722663733}
+  - component: {fileID: 722663732}
   m_Layer: 0
   m_Name: GameRoot
   m_TagString: Untagged
@@ -403,20 +403,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1434316159
+--- !u!114 &722663732
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434316158}
+  m_GameObject: {fileID: 722663731}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d1ad490995c8fff418d981d57c32fc20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   State:
-    version: 2
+    version: 3
     coins: 0
     xp: 0
     level: 1
@@ -424,30 +424,31 @@ MonoBehaviour:
     logsSplit: 0
     skillPoints: 0
     skills: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000y
+    upgrades: 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000y
     upgradeRanks: 00000000000000000000000000000000i
     goldenCardShown: 0
     shift30Attempted: 0
     shift30XpAwarded: 0
   goldenCardVisible: 0
---- !u!114 &1434316160
+--- !u!114 &722663733
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434316158}
+  m_GameObject: {fileID: 722663731}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 31182c1e8fac8b842914155267ec3997, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
---- !u!4 &1434316161
+--- !u!4 &722663734
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434316158}
+  m_GameObject: {fileID: 722663731}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -462,4 +463,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 519420032}
   - {fileID: 619394802}
-  - {fileID: 1434316161}
+  - {fileID: 722663734}

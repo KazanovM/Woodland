@@ -77,7 +77,7 @@ public partial class GameManager
               + "  •  УР. " + State.level + "  •  " + State.coins.ToString("N0") + " МОНЕТ"
             : "СОХРАНЕНИЯ НЕТ — НАЧНИ НОВУЮ ИГРУ";
         GUI.Label(new Rect(cx - 310, 448, 620, 24), summary, stCenterSmall);
-        GUI.Label(new Rect(cx - 180, uiH - 27, 360, 22), "V2.1  •  БОЛЬШОЙ КОНТРАКТ", stCenterTiny);
+        GUI.Label(new Rect(cx - 180, uiH - 27, 360, 22), "V2.2  •  БОЛЬШОЙ КОНТРАКТ", stCenterTiny);
     }
 
     void DrawConfirmNewGame()
